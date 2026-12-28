@@ -1,0 +1,16 @@
+{
+  "name": "searchlens",
+  "private": true,
+  "scripts": {
+    "test": "node --test",
+    "lint": "web-ext lint --ignore-files $npm_package_config_ignore",
+    "build": "web-ext build --overwrite-dest --ignore-files $npm_package_config_ignore"
+  },
+  "config": {
+    "ignore": "assets test package.json package-lock.json README.md sign.sh fetch-signed.py"
+  },
+  "devDependencies": {
+    "jsdom": "^31.3.0",
+    "web-ext": "^10.10.0"
+  }
+}

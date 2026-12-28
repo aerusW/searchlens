@@ -78,6 +78,10 @@ No build step — plain JS, HTML, CSS.
 ```bash
 git clone https://github.com/aerusW/searchlens
 cd searchlens
+npm ci          # test tools only, nothing here ships in the add-on
+npm test        # filters against sample Google and DuckDuckGo pages
+npm run lint    # Mozilla's add-on linter
+npm run build   # unsigned zip in web-ext-artifacts/
 ```
 
 Branches follow the [Praxisum-Facta git guidelines](https://github.com/GitAlexein/Praxisum-Facta/blob/alpha-development/GIT_GUIDELINES.md): all work on `feature/`, `fix/`, `style/`, `refactor/`, or `docs/` branches off `main`, merged via PR.
