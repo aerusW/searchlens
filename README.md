@@ -1,9 +1,9 @@
 # SearchLens
 
-> A Firefox extension that puts you in control of your search results — hide ads, products, and image carousels, or filter by file type, domain, language, and site.
+> A Firefox extension that puts trusted sources first in your search results, skips AI answers, hides ads, products and images, and filters by file type, domain, language and site.
 
 <p align="center">
-  <img src="assets/panel.svg" alt="SearchLens filter panel" width="300">
+  <img src="assets/panel.png" alt="SearchLens popup: switches for trusted sources, AI Overview, sponsored, products and images, then domain, file type, language and site filters" width="300">
 </p>
 
 ---
@@ -23,19 +23,19 @@ SearchLens now includes Wikipedia First. If you have that add-on installed, remo
 ## Filters
 
 <p align="center">
-  <img src="assets/overview.svg" alt="What SearchLens filters on a Google results page" width="640">
+  <img src="assets/overview.svg" alt="Results page: AI answer, ads, images and products can be hidden; Wikipedia and trusted sources move above other results" width="700">
 </p>
 
 ### Page filters — apply instantly
 
-| Toggle | What it hides |
+| Toggle | What it does |
 |---|---|
-| **Trusted sources first** | Nothing: moves Wikipedia, then the other sites in `content/sources.js`, to the top (Google and DuckDuckGo) |
-| **Skip AI Overview** | Google's AI Overview, by opening the "Web" results (`udm=14`), from the next search. On DuckDuckGo, hides Search Assist |
-| **Hide sponsored** | Ad blocks (`#tads`, `#tadsb`) and the empty `#slim_appbar` divider |
-| **Hide products** | Shopping / product carousel (`product-viewer-group`) |
-| **Show images** | Image results strip (`.Lv2Cle`) |
-| **Domain** | Any result not from your selected TLDs — add custom entries with the `+` input |
+| **Trusted sources first** | Moves Wikipedia, then the other sites in `content/sources.js`, to the top and marks them with a blue or green bar (Google and DuckDuckGo) |
+| **Skip AI Overview** | Opens Google's "Web" results (`udm=14`), which have no AI Overview, from the next search. On DuckDuckGo, hides Search Assist |
+| **Hide sponsored** | Hides ad blocks (`#tads`, `#tadsb` on Google) |
+| **Hide products** | Hides the product carousel (`product-viewer-group`, Google only) |
+| **Show images** | Turn it off to hide the image results strip |
+| **Domain** | Shows only results from your selected TLDs — add custom entries with the `+` input |
 
 ### Search filters — click Apply to search
 
