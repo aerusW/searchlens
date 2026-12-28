@@ -30,8 +30,8 @@ SearchLens now includes Wikipedia First. If you have that add-on installed, remo
 
 | Toggle | What it hides |
 |---|---|
-| **Trusted sources first** | Nothing: moves Wikipedia, then the other sites in `content/sources.js`, to the top (Google only) |
-| **Skip AI Overview** | Google's AI Overview, by opening the "Web" results (`udm=14`); applies from the next search |
+| **Trusted sources first** | Nothing: moves Wikipedia, then the other sites in `content/sources.js`, to the top (Google and DuckDuckGo) |
+| **Skip AI Overview** | Google's AI Overview, by opening the "Web" results (`udm=14`), from the next search. On DuckDuckGo, hides Search Assist |
 | **Hide sponsored** | Ad blocks (`#tads`, `#tadsb`) and the empty `#slim_appbar` divider |
 | **Hide products** | Shopping / product carousel (`product-viewer-group`) |
 | **Show images** | Image results strip (`.Lv2Cle`) |
@@ -39,35 +39,35 @@ SearchLens now includes Wikipedia First. If you have that add-on installed, remo
 
 ### Search filters — click Apply to search
 
-These modify the Google query and reload the page.
+These modify the Google or DuckDuckGo query and reload the page.
 
 | Filter | How it works |
 |---|---|
 | **File type** | Adds `filetype:pdf` (or any combo) to the query |
-| **Language** | Adds `lr=lang_XX` to the URL |
+| **Language** | Adds `lr=lang_XX` to the URL. DuckDuckGo has no language filter, so it sets the region (`kl=it-it`), which favours local results |
 | **Site** | Appends `site:example.com` to the query |
 
 ---
 
 ## How it works
 
-The content script runs on every matching search page. On load it reads settings from `browser.storage.local` and applies DOM-based filters by toggling a `display: none` class. A `MutationObserver` re-applies filters whenever Google injects content dynamically.
+The content script runs on every matching search page. On load it reads settings from `browser.storage.local` and applies DOM-based filters by toggling a `display: none` class. A `MutationObserver` re-applies filters whenever the page injects content dynamically.
 
-Search filters (language, site, filetype) skip the DOM entirely — they rewrite the search URL directly and let Google do the filtering server-side.
+Search filters (language, site, filetype) skip the DOM entirely — they rewrite the search URL directly and let the engine do the filtering server-side.
 
 ---
 
 ## Supported engines
 
-Page filters work across all engines. Search filters (language, site, filetype) are Google-only.
+Trusted sources, the AI filter and the search filters (language, site, filetype) work on Google and DuckDuckGo.
 
-| Engine | Sponsored | Images | Products | Domain | Search filters |
-|---|---|---|---|---|---|
-| Google | ✓ | ✓ | ✓ | ✓ | ✓ |
-| DuckDuckGo | ✓ | ✓ | — | ✓ | — |
-| Bing | ✓ | ✓ | — | ✓ | — |
-| Brave Search | ✓ | — | — | ✓ | — |
-| Yahoo | ✓ | — | — | ✓ | — |
+| Engine | Trusted first | AI answer | Sponsored | Images | Products | Domain | Search filters |
+|---|---|---|---|---|---|---|---|
+| Google | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| DuckDuckGo | ✓ | ✓ | ✓ | ✓ | — | ✓ | ✓ |
+| Bing | — | — | ✓ | ✓ | — | ✓ | — |
+| Brave Search | — | — | ✓ | — | — | ✓ | — |
+| Yahoo | — | — | ✓ | — | — | ✓ | — |
 
 ---
 

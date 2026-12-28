@@ -6,3 +6,13 @@
 #rso [data-sl-trusted] { padding-left: 10px; margin-left: -13px; }
 #rso [data-sl-trusted="wiki"] { border-left: 3px solid #3366cc; }
 #rso [data-sl-trusted="trusted"] { border-left: 3px solid #2e8b57; }
+
+/* DuckDuckGo: order by tier, page order within a tier */
+ol.react-results--main:has(> [data-sl-tier]) { display: flex; flex-direction: column; }
+ol.react-results--main:has(> [data-sl-tier]) > li { min-width: 0; }
+ol.react-results--main > [data-sl-tier="1"] { order: -4; }
+ol.react-results--main > [data-sl-tier="2"] { order: -3; }
+ol.react-results--main > [data-sl-tier="3"] { order: -2; }
+ol.react-results--main > [data-sl-tier="4"] { order: -1; }
+ol.react-results--main > [data-sl-trusted="wiki"] { box-shadow: -3px 0 0 #3366cc; }
+ol.react-results--main > [data-sl-trusted="trusted"] { box-shadow: -3px 0 0 #2e8b57; }

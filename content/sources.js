@@ -1,5 +1,5 @@
 // Edit this list to change what gets promoted and in what order.
-// Lower tier = higher on the page. Within a tier, Google's own order is kept.
+// Lower tier = higher on the page. Within a tier, the engine's own order is kept.
 // "example.org" matches example.org and any subdomain (en.example.org).
 // ".gov" (leading dot) matches any host ending in .gov.
 const TRUSTED_SOURCES = [

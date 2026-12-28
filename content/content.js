@@ -20,8 +20,8 @@ const SPONSORED_SELECTORS = {
     '.commercial-unit-desktop-rhs',
     'div[id^="tvcap"]',
   ],
-  // DDG 2024+ uses article[data-testid] with a promoted badge
   duckduckgo: [
+    'li[data-layout="ad"]',
     '[data-testid="result-sponsored"]',
     'article[data-area="promoted"]',
     '.result--ad',
@@ -34,7 +34,7 @@ const SPONSORED_SELECTORS = {
 // ── Image-block selectors ───────────────────────────────────────────────────
 const IMAGE_SELECTORS = {
   google:     ['.Lv2Cle'],
-  duckduckgo: ['.zci--images', '.tile--img'],
+  duckduckgo: ['li[data-layout="images"]', '.zci--images', '.tile--img'],
   bing:       ['#vm-web', '.b_imageCaptionCell'],
 };
 
@@ -92,7 +92,8 @@ function resolveGoogleRedirect(href) {
 }
 
 function getResultURL(el) {
-  const a = el.querySelector('a[href]:has(h3)') || el.querySelector('a[href]');
+  // On DuckDuckGo the first link of a result is a "search this site" link.
+  const a = el.querySelector('a[data-testid="result-title-a"]') || el.querySelector('a[href]:has(h3)') || el.querySelector('a[href]');
   if (!a) return null;
   return engine === 'google' ? resolveGoogleRedirect(a.href) : (() => {
     try { return new URL(a.href); } catch { return null; }
@@ -127,7 +128,7 @@ function googleResults() {
   return [...found.values()];
 }
 
-// ── Trusted sources first (list in sources.js, Google only) ─────────────────
+// ── Trusted sources first (list in sources.js) ──────────────────────────────
 const MARK = 'data-sl-trusted';
 
 function tierOf(hostname) {
@@ -143,6 +144,7 @@ function tierOf(hostname) {
 }
 
 function applyTrusted() {
+  if (engine === 'duckduckgo') return applyTrustedDuckDuckGo();
   if (engine !== 'google') return;
   if (!settings.trustedFirst) {
     // Google's own order comes back on the next page load.
@@ -167,6 +169,22 @@ function applyTrusted() {
   }
 }
 
+// DuckDuckGo's list belongs to React, so nothing is moved in the DOM: the tier
+// goes on the <li> and content.css reorders with flexbox.
+function applyTrustedDuckDuckGo() {
+  document.querySelectorAll('ol.react-results--main > li[data-layout="organic"]').forEach(li => {
+    const url  = settings.trustedFirst ? getResultURL(li) : null;
+    const tier = url && tierOf(url.hostname);
+    if (tier) {
+      li.setAttribute(MARK, tier === 1 ? 'wiki' : 'trusted');
+      li.setAttribute('data-sl-tier', tier);
+    } else {
+      li.removeAttribute(MARK);
+      li.removeAttribute('data-sl-tier');
+    }
+  });
+}
+
 // ── AI Overview ─────────────────────────────────────────────────────────────
 // Heading text of the AI Overview in several languages (straight or curly ').
 const AI_HEADING = new RegExp(
@@ -177,6 +195,18 @@ const AI_HEADING = new RegExp(
 );
 const STOP_AT = new Set(["rso", "center_col", "rcnt", "search", "main"]);
 const hasOrganic = (el) => !!el.querySelector("a h3");
+
+// DuckDuckGo's Search Assist: the answer, or the "Generate answer" prompt.
+// It stays when asked for with the Search Assist tab (assist=true).
+function applySearchAssist() {
+  if (engine !== 'duckduckgo') return;
+  const asked = new URLSearchParams(location.search).get('assist') === 'true';
+  document.querySelectorAll('ol.react-results--main > li, ol.react-results--sidebar > li').forEach(li => {
+    if (li.querySelector('[data-react-module-id="wikinlp"], [data-testid^="duckassist"]')) {
+      li.classList.toggle('searchlens-hidden', settings.skipAiOverview && !asked);
+    }
+  });
+}
 
 function removeAiOverview() {
   if (engine !== 'google' || !settings.skipAiOverview) return;
@@ -269,17 +299,31 @@ function applyDomains() {
   });
 }
 
-// ── Google URL: search filters + "Web" results ──────────────────────────────
+// ── Search URL: search filters + Google "Web" results ───────────────────────
+// DuckDuckGo has no language filter, only a region that favours local results.
+const DDG_REGIONS = {
+  en: 'us-en', it: 'it-it', fr: 'fr-fr', de: 'de-de', es: 'es-es',
+  nl: 'nl-nl', pt: 'pt-pt', ru: 'ru-ru', zh: 'cn-zh', ja: 'jp-jp',
+};
+const DDG_TABS = [null, 'web', 'images', 'videos', 'news']; // not maps or chat
+
 // On page load filters are only added, so a site:, filetype: or language typed
 // or picked by hand survives. Pressing Apply also removes the cleared ones.
-function applyURLParams(removeCleared) {
-  if (engine !== 'google') return;
+// Returns the new address, or null when nothing has to change.
+function buildSearchURL(removeCleared) {
+  if (engine !== 'google' && engine !== 'duckduckgo') return null;
   const url = new URL(location.href);
   const p   = url.searchParams;
+  if (engine === 'duckduckgo' &&
+      (url.pathname !== '/' || !p.get('q') || !DDG_TABS.includes(p.get('ia')))) return null;
 
   // Language
-  if (settings.language) p.set('lr', 'lang_' + settings.language);
-  else if (removeCleared) p.delete('lr');
+  const [langKey, langValue] = engine === 'google'
+    ? ['lr', 'lang_' + settings.language]
+    : ['kl', DDG_REGIONS[settings.language]];
+  if (settings.language) {
+    if (p.get(langKey) !== langValue) p.set(langKey, langValue);
+  } else if (removeCleared) p.delete(langKey);
 
   const before = p.get('q') || '';
   let q = before;
@@ -304,9 +348,14 @@ function applyURLParams(removeCleared) {
 
   // Google's "Web" results (udm=14) have no AI Overview. Other tabs (Images,
   // News...) carry udm or tbm and are left alone.
-  if (settings.skipAiOverview && !p.has('udm') && !p.has('tbm')) p.set('udm', '14');
+  if (engine === 'google' && settings.skipAiOverview && !p.has('udm') && !p.has('tbm')) p.set('udm', '14');
 
-  if (url.href !== new URL(location.href).href) location.replace(url.href);
+  return url.href === new URL(location.href).href ? null : url.href;
+}
+
+function applyURLParams(removeCleared) {
+  const next = buildSearchURL(removeCleared);
+  if (next) location.replace(next);
 }
 
 // ── Main apply ──────────────────────────────────────────────────────────────
@@ -328,6 +377,7 @@ function applyDOM() {
   applyProducts();
   applyDomains();
   removeAiOverview();
+  applySearchAssist();
   applyTrusted();
 }
 
