@@ -5,3 +5,4 @@ Thumbs.db
 
 /web-ext-artifacts
 node_modules/
+dist/

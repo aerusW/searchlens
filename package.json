@@ -3,11 +3,9 @@
   "private": true,
   "scripts": {
     "test": "node --test",
-    "lint": "web-ext lint --ignore-files $npm_package_config_ignore",
-    "build": "web-ext build --overwrite-dest --ignore-files $npm_package_config_ignore"
-  },
-  "config": {
-    "ignore": "assets test package.json package-lock.json README.md sign.sh fetch-signed.py"
+    "stage": "rm -rf dist && mkdir dist && cp -r manifest.json content popup icons dist",
+    "lint": "npm run stage && web-ext lint --source-dir dist",
+    "build": "npm run stage && web-ext build --source-dir dist --overwrite-dest"
   },
   "devDependencies": {
     "jsdom": "^31.3.0",
