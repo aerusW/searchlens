@@ -1,3 +1,8 @@
 .searchlens-hidden {
   display: none !important;
 }
+
+/* Markers for promoted results */
+#rso [data-sl-trusted] { padding-left: 10px; margin-left: -13px; }
+#rso [data-sl-trusted="wiki"] { border-left: 3px solid #3366cc; }
+#rso [data-sl-trusted="trusted"] { border-left: 3px solid #2e8b57; }
