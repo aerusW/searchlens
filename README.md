@@ -10,16 +10,9 @@
 
 ## Installation
 
-SearchLens targets **Zen Browser** and Firefox forks with signature enforcement disabled — no AMO signing needed.
+Download the signed `.xpi` from the [releases page](https://github.com/aerusW/searchlens/releases), then open `about:addons` → gear icon → **Install Add-on From File**. It works in Firefox 140 or later and its forks (Zen, LibreWolf, Waterfox).
 
-**Permanent install**
-
-```bash
-web-ext build
-# generates web-ext-artifacts/searchlens-1.1.0.xpi
-```
-
-Install via `about:addons` → gear icon → **Install Add-on From File**.
+SearchLens now includes Wikipedia First. If you have that add-on installed, remove it.
 
 **Development (temporary)**
 
@@ -37,6 +30,8 @@ Install via `about:addons` → gear icon → **Install Add-on From File**.
 
 | Toggle | What it hides |
 |---|---|
+| **Trusted sources first** | Nothing: moves Wikipedia, then the other sites in `content/sources.js`, to the top (Google only) |
+| **Skip AI Overview** | Google's AI Overview, by opening the "Web" results (`udm=14`); applies from the next search |
 | **Hide sponsored** | Ad blocks (`#tads`, `#tadsb`) and the empty `#slim_appbar` divider |
 | **Hide products** | Shopping / product carousel (`product-viewer-group`) |
 | **Show images** | Image results strip (`.Lv2Cle`) |
@@ -56,7 +51,7 @@ These modify the Google query and reload the page.
 
 ## How it works
 
-The content script runs on every matching search page. On load it reads settings from `browser.storage.local` and applies DOM-based filters by toggling a `display: none` class. A debounced `MutationObserver` re-applies filters whenever Google injects content dynamically.
+The content script runs on every matching search page. On load it reads settings from `browser.storage.local` and applies DOM-based filters by toggling a `display: none` class. A `MutationObserver` re-applies filters whenever Google injects content dynamically.
 
 Search filters (language, site, filetype) skip the DOM entirely — they rewrite the search URL directly and let Google do the filtering server-side.
 

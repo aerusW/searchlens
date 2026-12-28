@@ -2,6 +2,8 @@ const DEFAULTS = {
   hideSponsored:  true,
   showImages:     true,
   hideProducts:   false,
+  trustedFirst:   true,
+  skipAiOverview: true,
   filetypes:      [],
   language:       '',
   domains:        [],
@@ -29,6 +31,14 @@ function initImages(s) {
   const el = document.getElementById('showImages');
   el.checked = s.showImages;
   el.addEventListener('change', () => save({ showImages: el.checked }));
+}
+
+function initGoogleToggles(s) {
+  for (const id of ['trustedFirst', 'skipAiOverview']) {
+    const el = document.getElementById(id);
+    el.checked = s[id];
+    el.addEventListener('change', () => save({ [id]: el.checked }));
+  }
 }
 
 function initFiletypes(s) {
@@ -120,6 +130,7 @@ function initApplyButton() {
 
 document.addEventListener('DOMContentLoaded', async () => {
   const s = await load();
+  initGoogleToggles(s);
   initSponsored(s);
   initProducts(s);
   initImages(s);
