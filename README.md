@@ -1,5 +1,7 @@
 # SearchLens
 
+[![Test](https://github.com/aerusW/searchlens/actions/workflows/test.yml/badge.svg)](https://github.com/aerusW/searchlens/actions/workflows/test.yml)
+
 > A Firefox extension that puts trusted sources first in your search results, skips AI answers, hides ads, products and images, and filters by file type, domain, language and site.
 
 <p align="center">
@@ -83,5 +85,7 @@ npm test        # filters against sample Google and DuckDuckGo pages
 npm run lint    # Mozilla's add-on linter
 npm run build   # unsigned zip in web-ext-artifacts/
 ```
+
+The same checks run on GitHub for every push to `main` and every pull request. To start them by hand: **Actions** → **Test** → **Run workflow**. Each run keeps the unsigned build for 14 days.
 
 Branches follow the [Praxisum-Facta git guidelines](https://github.com/GitAlexein/Praxisum-Facta/blob/alpha-development/GIT_GUIDELINES.md): all work on `feature/`, `fix/`, `style/`, `refactor/`, or `docs/` branches off `main`, merged via PR.
